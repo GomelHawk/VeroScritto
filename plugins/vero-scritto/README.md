@@ -18,6 +18,12 @@ leaving the conversation. VeroScritto puts a small editor in a pane next to the 
 `/vero-scritto notes.md` opens the file, the arrows move, you type, `ctrl+s` saves,
 `ctrl+q` closes, and the prompt is where you left it.
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/GomelHawk/VeroScritto/main/assets/promo.png"
+       alt="VeroScritto at work in Claude Code"
+       width="840">
+</p>
+
 ## What you get
 
 - **A micro editor in a pane**: move with the arrows, Home, End, PgUp and PgDn, type,
