@@ -1,0 +1,35 @@
+{
+  "name": "vero-scritto",
+  "displayName": "VeroScritto",
+  "description": "Edit in place. Open a file in a small editor beside the prompt, change what you need, save, and keep talking to Claude.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Dmitry Koshelenko",
+    "url": "https://github.com/GomelHawk"
+  },
+  "homepage": "https://github.com/GomelHawk/VeroScritto",
+  "repository": "https://github.com/GomelHawk/VeroScritto",
+  "license": "MIT",
+  "keywords": [
+    "editor",
+    "edit",
+    "file",
+    "pane",
+    "nano"
+  ],
+  "types": "./types/index.d.ts",
+  "userConfig": {
+    "backup": {
+      "type": "boolean",
+      "title": "Keep a backup on save",
+      "description": "On the first save after you open a file, the file as it was is written to <file>.bak beside it. An existing <file>.bak is never replaced.",
+      "default": false
+    },
+    "highlight": {
+      "type": "boolean",
+      "title": "Highlight code",
+      "description": "Colour the lines by the file's language. Off: plain text.",
+      "default": true
+    }
+  }
+}
