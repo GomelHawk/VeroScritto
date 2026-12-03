@@ -403,3 +403,10 @@ export function footer(b: Buffer): string {
       return b.status !== '' ? b.status : KEYS
   }
 }
+
+// What a close of the pane does: the person's close of unsaved text is refused once
+// (`ask`: a toast says so) and closes without saving the next time; any other close, and
+// a close of saved text, closes.
+export function closeAnswer(byPerson: boolean, isDirty: boolean, isCloseAsked: boolean): 'ask' | 'close' {
+  return byPerson && isDirty && !isCloseAsked ? 'ask' : 'close'
+}

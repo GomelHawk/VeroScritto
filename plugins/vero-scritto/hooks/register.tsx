@@ -24,7 +24,7 @@ import {
 } from './source-check'
 import type { LegacyCopy, ScopeSettings, Source } from './source-check'
 import type { EditorMessage, EditorProps } from './editor'
-import { MAX_CHARS, expand, fits } from './buffer'
+import { MAX_CHARS, closeAnswer, expand, fits } from './buffer'
 
 // VeroScritto - Edit in place.
 // Open a file in a small editor beside the prompt, change what you need, save, and keep talking to Claude.
@@ -61,7 +61,7 @@ const TOAST = {
   paused: 'VeroScritto is paused: see the band above the prompt.',
   usage: 'VeroScritto: name the file - /vero-scritto <path>',
   longPaste: 'VeroScritto: a paste of more than three lines stays in the prompt; Claude Code folds it and keeps its text from plugins. Paste up to three lines at a time.',
-  unsaved: 'VeroScritto: unsaved changes. ctrl+s saves, ctrl+q closes.',
+  unsaved: 'VeroScritto: unsaved changes. ctrl+s saves; closing the pane again closes without saving.',
   noRoom: (reason: string) => `VeroScritto: no room for the editor pane (${reason}).`,
   refused: (path: string, why: string) => `VeroScritto could not open ${path}: ${why}.`,
 }
@@ -333,8 +333,8 @@ async function handBack($: EngineInterface, doc: Doc) {
 
 // The editor's props, from the document and the pane: plain data, so a field with no
 // value is left out rather than undefined.
-function propsOf(doc: Doc, isFocused: boolean, rows: number): EditorProps {
-  const props: EditorProps = { path: doc.path, text: doc.text, isNew: doc.isNew, highlight: doc.highlight, isFocused, rows }
+function propsOf(doc: Doc, isFocused: boolean, rows: number, isColoured: boolean): EditorProps {
+  const props: EditorProps = { path: doc.path, text: doc.text, isNew: doc.isNew, highlight: doc.highlight && isColoured, isFocused, rows }
   if (doc.line !== undefined) props.line = doc.line
   if (doc.savedSeq !== undefined) props.savedSeq = doc.savedSeq
   if (doc.savedNote !== undefined) props.savedNote = doc.savedNote
@@ -518,7 +518,9 @@ export const register: Register = (on, config) => {
     // content collapses to the first drawing's height) and lays out to the rows the
     // region reports, `rows` standing in before the first layout
     const rows = Math.max(5, e.props.scroll.bodyRows)
-    return <Client key={`editor-${v.doc.generation}`} module="./editor.ts" props={propsOf(v.doc, e.props.isFocused, rows)} width="100%" height={rows} />
+    // Claude Code Desktop draws a highlighted line as a boxed block with a copy mark, and
+    // the plain cursor line beside it as text: there every line is plain
+    return <Client key={`editor-${v.doc.generation}`} module="./editor.ts" props={propsOf(v.doc, e.props.isFocused, rows, e.surface !== 'desktop')} width="100%" height={rows} />
   }).catch(($, e) => {
     const { Text } = $.ui.resolve(e)
     return <Text dimColor>{TOAST.unreadable}</Text>
@@ -532,12 +534,12 @@ export const register: Register = (on, config) => {
     const message = messageOf(e.data)
     if (message === undefined) return next(e)
     // any word from the editor means it has the keys
-    await update($, view, cur => (cur.doc === undefined ? cur : { ...cur, doc: { ...cur.doc, hasKeys: true } }))
+    await update($, view, cur => (cur.doc === undefined ? cur : { ...cur, doc: { ...cur.doc, hasKeys: true, isCloseAsked: false } }))
     const doc = { ...v.doc, hasKeys: true }
     if (message.kind === 'save') {
       await save($, doc, message, backup)
       const saved = (await read($, view)).doc
-      return { props: saved === undefined ? undefined : propsOf(saved, true, PANE_ROWS) }
+      return { props: saved === undefined ? undefined : propsOf(saved, true, PANE_ROWS, e.surface !== 'desktop') }
     }
     await update($, view, cur => (cur.doc === undefined ? cur : { ...cur, doc: { ...cur.doc, isDirty: message.isDirty } }))
     if (message.kind === 'close') await closeDoc($, doc)
@@ -571,12 +573,15 @@ export const register: Register = (on, config) => {
     return next(e)
   }).catch(($, e, next) => next(e))
 
-  // The person's close (the mark, ctrl+x x) while the text is unsaved keeps the pane:
-  // a toast says what to press. A saved document closes and is forgotten.
+  // The person's close (the mark, ctrl+x x) while the text is unsaved keeps the pane once
+  // and says so; the next close, with nothing from the editor in between, closes without
+  // saving - the way out where ctrl+q is the application's own key (Claude Code Desktop).
+  // A saved document closes and is forgotten.
   on('ui.close', async ($, e, next) => {
     const v = await read($, view)
     if (isStopped(v) || e.id !== PANE || v.doc === undefined) return next(e)
-    if (e.origin.kind === 'person' && v.doc.isDirty) {
+    if (closeAnswer(e.origin.kind === 'person', v.doc.isDirty, v.doc.isCloseAsked === true) === 'ask') {
+      await update($, view, cur => (cur.doc === undefined ? cur : { ...cur, doc: { ...cur.doc, isCloseAsked: true } }))
       $.ui.toast(TOAST.unsaved)
       return { value: undefined }
     }

@@ -28,9 +28,9 @@ leaving the conversation. VeroScritto puts a small editor in a pane next to the 
 
 - **A micro editor in a pane**: move with the arrows, Home, End, PgUp and PgDn, type,
   delete, paste, find, go to a line. Enough for a couple of words; nothing to learn.
-- **Code in colour**: lines are highlighted by the file's language, as Claude Code
-  highlights code in its answers. The line under the cursor is plain, so the cursor is
-  always visible.
+- **Code in colour**: in the terminal, lines are highlighted by the file's language, as
+  Claude Code highlights code in its answers. The line under the cursor is plain, so the
+  cursor is always visible. In the desktop app every line is plain text.
 - **Nothing happens until you save**: `ctrl+s` writes the file, and a file that changed
   on disk while you were editing is not overwritten without a second `ctrl+s`. A
   `backup` option keeps the file as it was before you edited it in `<file>.bak`.
@@ -125,7 +125,8 @@ with their numbers, and the bottom line says what the keys do or asks a question
 | arrows, Home, End, PgUp, PgDn | move; `ctrl+←` / `ctrl+→` by word; `ctrl+Home` / `ctrl+End` to the start and the end of the file |
 | typing, Enter, Tab, Backspace, Delete | edit |
 | `ctrl+s` | save |
-| `ctrl+q` | close; with unsaved changes it asks: `y` discards, `s` saves, any other key stays |
+| `ctrl+q` | close; with unsaved changes it asks: `y` discards, `s` saves, any other key stays. In the desktop app this key is the app's own and does not reach the editor: close the pane with its **×** |
+| the pane's **×** | close; with unsaved changes it stays open once and says so, and a second **×** closes without saving |
 | `ctrl+w` | find (case does not matter): type, Enter finds from the cursor, around the end; `ctrl+w` Enter again finds the next |
 | a paste | goes in at the cursor, while the editor has the keys and the prompt is empty (with a draft there, the paste joins the draft): up to three lines at a time. Claude Code folds a longer paste into `[Pasted text #1 +n lines]` and keeps its text where no plugin can read it, so that one stays in the prompt and a message says so |
 | `ctrl+l` | go to a line number |

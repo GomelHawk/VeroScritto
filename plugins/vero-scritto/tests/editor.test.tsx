@@ -327,7 +327,7 @@ describe('opening', () => {
     const pane = await mountPane($)
     await keys(pane, 'x')
     expect(await run($, 'b.txt', seen)).toBe('VeroScritto: a.txt has unsaved changes; save or close it first.')
-    expect(seen.toasts).toEqual(['VeroScritto: unsaved changes. ctrl+s saves, ctrl+q closes.'])
+    expect(seen.toasts).toEqual(['VeroScritto: unsaved changes. ctrl+s saves; closing the pane again closes without saving.'])
     await keys(pane, ctrl('s'))
     expect(await run($, 'b.txt', seen)).toContain('editing b.txt')
     expect((await pane.find({ type: 'Client' }))?.key).toBe('editor-2')
@@ -507,6 +507,15 @@ describe('editing and saving', () => {
     const drawn = await shown(pane)
     expect(drawn).toContain('Not saved: ')
     expect(drawn).toContain('[modified]')
+  })
+
+  test('in Claude Code Desktop the lines are plain text, whatever the option', async ($, on) => {
+    const seen = fakeWorld(on, { disk: { 'app.ts': 'const a = 1\nconst b = 2' } })
+    await $.session.start({ cwd: '/repo', surface: 'desktop', isInteractive: true })
+    await run($, 'app.ts', seen)
+    const pane = await $.ui.mount({ plugin: 'vero-scritto', surface: 'desktop', component: 'Pane', props: PANE, requestId: 'vero-scritto' })
+    expect(await pane.find({ type: 'Code', in: 'editor-1' })).toBe(undefined)
+    expect((await pane.findAll({ type: 'Text', in: 'editor-1' })).some(one => (one.text ?? '').includes('const b = 2'))).toBe(true)
   })
 
   test('the lines are highlighted with Code by default, one per row, all but the cursor line', async ($, on) => {

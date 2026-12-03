@@ -97,7 +97,10 @@ which brings the pane forward (a tab behind another's); the keys come only from 
 `view.doc.isDirty` is refused with a toast. The open is the person's own, so the pane is
 placed at any width; `isPlaced: false` toasts the reason. No `closeOnEscape`: with a
 `Client` in it, Escape only returns the keys, and a pane with unsaved text must not close
-on it.
+on it. The person's own close of unsaved text is refused once (`closeAnswer()` in
+`buffer.ts`, `doc.isCloseAsked`, the `unsaved` toast) and closes without saving the next
+time, unless the editor has said anything in between: Claude Code Desktop keeps `ctrl+q`
+for itself (it opens the app's session switcher), so the close mark is the way out there.
 
 **The pane.** `ui.render` for `Pane` `vero-scritto` draws one element, `<Client
 key="editor-<generation>" module="./editor.ts" props={propsOf(doc, isFocused, rows)}
@@ -136,7 +139,8 @@ file)`, `Ln`/`Col`), the window's lines, a dim footer (`footer()`, one short lin
 mode's prompt or question, else the status, else `KEYS`; while the pane has not got the
 keys, how to give them). Every line is its own `Box` row: a gutter `Text` (the number,
 right-aligned) and the line, a `Code` with `path` for the language and `wrap:
-'truncate-end'`, or plain `Text` when `highlight` is off or the line is blank or all
+'truncate-end'`, or plain `Text` when `highlight` is off, on the `desktop` surface (it draws
+a `Code` as a boxed block with a copy mark; `propsOf()` turns the prop off there) or the line is blank or all
 spaces (the engine's `Code` drops such a line, which would put the gutter out of step);
 the cursor line is `Text` pieces with the cursor cell `inverse`. Every line is cut to the
 window first, so the horizontal scroll is the plugin's. A click (`onPointer`, `down`,

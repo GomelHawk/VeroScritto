@@ -2,7 +2,7 @@
   "name": "vero-scritto",
   "displayName": "VeroScritto",
   "description": "Edit in place. Open a file in a small editor beside the prompt, change what you need, save, and keep talking to Claude.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": {
     "name": "Dmitry Koshelenko",
     "url": "https://github.com/GomelHawk"

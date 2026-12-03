@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'claude-code/testing'
 
 import type { Buffer, Key } from '../hooks/buffer'
-import { colAt, displayCol, expand, footer, join, open, press, scrollIntoView } from '../hooks/buffer'
+import { closeAnswer, colAt, displayCol, expand, footer, join, open, press, scrollIntoView } from '../hooks/buffer'
 
 // The text model, key by key: what each one does to the lines, the cursor and the window.
 
@@ -251,5 +251,17 @@ describe('save and close', () => {
   test('the footer says the keys unless there is news', () => {
     expect(footer(open(''))).toBe('^S save ^Q close ^W find ^L line')
     expect(footer(type(open('a'), ctrl('k')))).toBe('ctrl+k: not a key here')
+  })
+})
+
+describe('closing the pane', () => {
+  test("the person's close of unsaved text is refused once, then closes without saving", () => {
+    expect(closeAnswer(true, true, false)).toBe('ask')
+    expect(closeAnswer(true, true, true)).toBe('close')
+  })
+
+  test('saved text closes at once; so does a close that is not the person\'s', () => {
+    expect(closeAnswer(true, false, false)).toBe('close')
+    expect(closeAnswer(false, true, false)).toBe('close')
   })
 })

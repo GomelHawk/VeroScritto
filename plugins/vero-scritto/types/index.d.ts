@@ -40,6 +40,9 @@ export type Doc = {
   // it had them goes to the editor instead
   hasKeys?: boolean
   keysLost?: number
+  // the person's close was refused once for unsaved changes: the next one closes without
+  // saving, until the editor says anything again
+  isCloseAsked?: boolean
   paste?: { seq: number; text: string }
   // the last save written, by its number, and what the footer adds to `Saved` (an
   // existing `<file>.bak` left as it was); the last that was not, why, and whether the

@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.0.1 - 2026-12-03
+
+### Fixed
+
+- **You can always leave the editor.** Closing the pane with unsaved changes is refused
+  once, with a note; closing it again closes without saving. In Claude Code Desktop
+  `ctrl+q` is the application's own key and never reaches the editor, so this is the way
+  out there.
+- **In Claude Code Desktop the lines are plain text.** Coloured lines were drawn there as
+  boxed blocks with a copy mark, and changed shape as the cursor moved.
+
 ## 1.0.0 - 2026-12-02
 
 ### New
