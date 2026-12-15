@@ -416,9 +416,11 @@ describe('editing and saving', () => {
     const pane = await mountPane($)
     await keys(pane, 'X', ctrl('s'), ctrl('q'))
     await run($, 'notes.txt', seen)
-    await keys(pane, 'Y', ctrl('s'))
+    await pane.unmount()
+    const again = await mountPane($)
+    await keys(again, 'Y', ctrl('s'))
     expect(seen.written.slice(2)).toEqual([{ path: 'notes.txt', text: 'YXone\ntwo\nthree' }])
-    expect(await shown(pane)).toContain('Saved; the existing .bak was left as it was.')
+    expect(await shown(again)).toContain('Saved; the existing .bak was left as it was.')
     expect(seen.disk['notes.txt.bak']).toBe('one\ntwo\nthree')
   })
 
